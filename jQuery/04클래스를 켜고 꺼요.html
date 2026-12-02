@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>04 클래스를 켜고 꺼요</title>
+    <script src="https://code.jquery.com/jquery-4.0.0.js"></script>
+</head>
+<body>
+    <style>
+    .card { padding: 18px; border: 2px solid #cbd5e1; border-radius: 14px; }
+    .card.active { background: #fef3c7; border-color: #f59e0b; }
+    </style>
+    <div id="myCard" class="card">⭐ 클릭해서 즐겨찾기 상태를 바꿔요.</div>
+    <button id="favorite">즐겨찾기 토글</button>
+    <script>
+    $(function () {
+        $('#favorite').on('click', function () {
+            $('#myCard').toggleClass('active');
+        });
+    });
+    </script>
+</body>
+</html>
