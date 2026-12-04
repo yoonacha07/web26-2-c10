@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>정보 보안 길잡이</title>
+    <style>
+        *{ margin:0; padding:0; font-family:'맑은 고딕','Malgun Gothic',Gothic,sans-serif; }
+        a{ text-decoration:none; }
+        li{ list-style:none; }
+        .pull-left{ float:left; }
+        .pull-right{ float:right; }
+        body{ width:960px; margin:0 auto; background:#E6E6E6; }
+        #page-wrapper{ background:white; margin:40px 0; padding:10px 20px; border-radius:5px; box-shadow:0 2px 6px rgba(100,100,100,0.3); }
+        #main-header{ padding:40px 50px; }
+        .master-title{ font-size:30px; color:#181818; }
+        .master-description{ font-size:15px; font-weight:500; color:#383838; }
+
+        /* 내비게이션 + 드롭다운 (교재 구조 유지) */
+        #main-navigation{ border-top:1px solid #C8C8C8; border-bottom:1px solid #C8C8C8; margin-bottom:20px; height:40px; }
+        .outer-menu-item{ float:left; position:relative; }
+        .outer-menu-item:hover{ background:black; color:white; }
+        .menu-title{ display:block; height:30px; line-height:30px; text-align:center; padding:5px 20px; cursor:pointer; }
+        .inner-menu{ display:none; position:absolute; top:40px; left:0; width:100%; background:white; box-shadow:0 2px 6px rgba(5,5,5,0.9); z-index:1000; text-align:center; }
+        .inner-menu-item>a{ display:block; padding:5px 10px; color:black; }
+        .inner-menu-item>a:hover{ background:black; color:white; }
+
+        #content{ overflow:hidden; }
+        #main-section{ float:left; width:710px; }
+        #main-aside{ float:right; width:200px; }
+        article{ padding:0 10px 20px 10px; border-bottom:1px solid #C8C8C8; margin-bottom:10px; }
+        .article-header{ padding:10px 0; }
+        .article-title{ font-size:22px; font-weight:500; padding-bottom:6px; }
+        .article-date{ font-size:13px; color:#555; }
+        .article-body{ font-size:14px; }
+        .article-body input[type=text], .article-body input[type=password], .article-body select{ height:28px; padding:0 8px; border:1px solid #ccc; border-radius:4px; font-size:13px; }
+        .article-body input[type=password], #tipInput{ width:300px; }
+        .article-body button{ height:28px; padding:0 12px; border:1px solid #888; background:#f4f4f4; border-radius:4px; cursor:pointer; font-size:13px; }
+
+        /* 비밀번호 강도 막대 */
+        #meter{ width:300px; height:10px; background:#e5e5e5; border-radius:5px; margin:10px 0 6px; overflow:hidden; }
+        #meterBar{ height:100%; width:0; background:#bbb; transition:width .2s; }
+        #meterBar.weak{ background:#d9534f; }
+        #meterBar.mid{ background:#f0ad4e; }
+        #meterBar.strong{ background:#5cb85c; }
+
+        /* 수칙 목록 */
+        .tip{ padding:8px 0; border-bottom:1px dotted #ccc; }
+        .tip-cat{ display:inline-block; font-size:11px; background:#eee; border-radius:8px; padding:1px 8px; margin-right:6px; }
+        .tip .done-btn{ margin-left:8px; }
+        .tip .done-btn.done{ background:#222; color:white; }
+        .tip.is-done .tip-text{ text-decoration:line-through; color:#888; }
+        #tipError{ color:#c0392b; font-size:13px; margin-top:6px; min-height:18px; }
+
+        .aside-list{ padding:10px 0 30px 0; }
+        .aside-list>h3{ font-size:15px; font-weight:600; }
+        .aside-list p{ font-size:13px; color:#6C6C6C; margin:6px 0 0 8px; }
+        #doneCount{ font-size:22px; font-weight:600; color:#181818; }
+        #main-footer{ clear:both; padding:10px 0; font-size:13px; color:#6C6C6C; }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.4.js"></script>
+    <script>
+    $(document).ready(function(){
+
+        /* ① 드롭다운 메뉴 (교재 종합예제 3 그대로)
+           선택자: .outer-menu-item / 화면 변화: 마우스를 올리면 .inner-menu 가 보이고 벗어나면 숨겨짐 */
+        $('.outer-menu-item').hover(function(){
+            $(this).find('.inner-menu').show();
+        }, function(){
+            $(this).find('.inner-menu').hide();
+        });
+
+        /* ② input 이벤트 - 비밀번호 강도 점검
+           선택자: #pw (입력창), #meterBar (막대), #meterText (결과 글자)
+           화면 변화: 글자를 입력할 때마다 막대 길이/색과 '약함·보통·강함' 문구가 바뀜
+           ※ 입력값은 변수에서 점수만 계산하고 저장·전송하지 않음 */
+        $('#pw').on('input', function(){
+            var v = $(this).val();
+            var score = 0;
+            if (v.length >= 8)  score++;                         // 8자 이상
+            if (v.length >= 12) score++;                         // 12자 이상
+            if (/[a-z]/.test(v) && /[A-Z]/.test(v)) score++;     // 대·소문자 모두
+            if (/[0-9]/.test(v)) score++;                        // 숫자
+            if (/[^A-Za-z0-9]/.test(v)) score++;                 // 특수문자
+
+            var $bar = $('#meterBar').removeClass('weak mid strong');
+            if (v.length === 0) {
+                $bar.css('width', '0');
+                $('#meterText').text('비밀번호를 입력하면 강도가 표시됩니다.');
+            } else if (v.length < 8 || score <= 2) {
+                $bar.addClass('weak').css('width', '33%');
+                $('#meterText').text('약함: 8자 이상, 대·소문자·숫자·특수문자를 섞어 보세요.');
+            } else if (score <= 4) {
+                $bar.addClass('mid').css('width', '66%');
+                $('#meterText').text('보통: 12자 이상과 특수문자를 더하면 더 안전해요.');
+            } else {
+                $bar.addClass('strong').css('width', '100%');
+                $('#meterText').text('강함: 좋은 비밀번호예요. 다른 사이트와 같은 비밀번호는 쓰지 마세요.');
+            }
+        });
+
+        /* ③ change 이벤트 - 분야별 수칙 분류
+           선택자: #category (select), .tip (수칙 li)
+           화면 변화: 고른 분야의 수칙만 보이고 나머지는 숨겨짐 */
+        $('#category').on('change', function(){
+            var cat = $(this).val();
+            $('.tip').each(function(){
+                var show = (cat === 'all') || ($(this).data('cat') === cat);
+                $(this).toggle(show);
+            });
+        });
+
+        // 드롭다운 메뉴 항목을 클릭해도 같은 분류가 적용되도록 select 값을 바꾸고 change 를 실행
+        $('.inner-menu-item > a').on('click', function(e){
+            e.preventDefault();
+            $('#category').val($(this).closest('.outer-menu-item').data('cat')).trigger('change');
+        });
+
+        /* ④ click 이벤트 - 실천 개수 변경
+           선택자: .done-btn (수칙마다의 버튼), #doneCount / #totalCount (사이드바)
+           화면 변화: 버튼 색과 글자가 바뀌고 수칙에 취소선이 생기며 실천 개수가 +1 / -1
+           ※ 나중에 추가된 수칙에도 동작하도록 #tipList 에 이벤트 위임 사용 */
+        $('#tipList').on('click', '.done-btn', function(){
+            $(this).toggleClass('done');
+            $(this).closest('.tip').toggleClass('is-done', $(this).hasClass('done'));
+            $(this).text($(this).hasClass('done') ? '실천 완료 ✔' : '실천했어요');
+            refreshCount();
+        });
+
+        /* ⑤ submit 이벤트 - 나만의 보안 팁 등록
+           선택자: #tipForm, #tipInput, #tipError, #tipList
+           검사: 빈 값 / 공백만 / 5자 미만 / 100자 초과는 등록하지 않고 오류 메시지 표시
+           표시: 입력한 글은 .text() 로 넣어서 <b> 같은 태그도 글자 그대로 보임 (.html() 사용 안 함) */
+        $('#tipForm').on('submit', function(e){
+            e.preventDefault();                       // 페이지 새로고침 방지
+            var v = $.trim($('#tipInput').val());
+            if (v === '')        { $('#tipError').text('팁을 입력해 주세요. (빈 값 또는 공백만 입력됨)'); return; }
+            if (v.length < 5)    { $('#tipError').text('5자 이상 입력해 주세요. (현재 ' + v.length + '자)'); return; }
+            if (v.length > 100)  { $('#tipError').text('100자 이하로 입력해 주세요. (현재 ' + v.length + '자)'); return; }
+
+            var $li = $('<li>').addClass('tip').attr('data-cat', 'my');
+            $('<span>').addClass('tip-cat').text('내 팁').appendTo($li);
+            $('<span>').addClass('tip-text').text(v).appendTo($li);      // 안전한 텍스트 삽입
+            $('<button>').attr('type', 'button').addClass('done-btn').text('실천했어요').appendTo($li);
+            $('#tipList').append($li);
+
+            $('#tipInput').val('').trigger('focus');
+            $('#tipError').text('');
+            $('#category').trigger('change');          // 현재 선택된 분야 기준으로 다시 표시
+            refreshCount();
+        });
+
+        // 사이드바 숫자 갱신
+        function refreshCount(){
+            $('#doneCount').text($('.done-btn.done').length);
+            $('#totalCount').text($('.tip').length);
+        }
+        refreshCount();
+    });
+    </script>
+</head>
+<body>
+    <div id="page-wrapper">
+        <header id="main-header">
+            <hgroup>
+                <h1 class="master-title">정보 보안 길잡이</h1>
+                <h2 class="master-description">보안 수칙을 찾아보고 내 비밀번호를 점검해 보세요</h2>
+            </hgroup>
+        </header>
+        <nav id="main-navigation">
+            <div class="pull-left">
+                <ul class="outer-menu">
+                    <li class="outer-menu-item" data-cat="account">
+                        <span class="menu-title">계정 보안</span>
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item"><a href="#">비밀번호 관리</a></li>
+                            <li class="inner-menu-item"><a href="#">2단계 인증</a></li>
+                        </ul>
+                    </li>
+                    <li class="outer-menu-item" data-cat="network">
+                        <span class="menu-title">네트워크 보안</span>
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item"><a href="#">공용 와이파이</a></li>
+                            <li class="inner-menu-item"><a href="#">소프트웨어 업데이트</a></li>
+                        </ul>
+                    </li>
+                    <li class="outer-menu-item" data-cat="phishing">
+                        <span class="menu-title">피싱·사기 예방</span>
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item"><a href="#">의심 문자</a></li>
+                            <li class="inner-menu-item"><a href="#">가짜 사이트</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        <div id="content">
+            <section id="main-section">
+                <article>
+                    <div class="article-header">
+                        <h1 class="article-title">내 비밀번호 점검</h1>
+                        <p class="article-date">실제 사용 중인 비밀번호 대신 연습용 문자열로 테스트하세요.</p>
+                    </div>
+                    <div class="article-body">
+                        <input type="password" id="pw" placeholder="비밀번호를 입력하세요" autocomplete="off">
+                        <div id="meter"><div id="meterBar"></div></div>
+                        <p id="meterText">비밀번호를 입력하면 강도가 표시됩니다.</p>
+                    </div>
+                </article>
+                <article>
+                    <div class="article-header">
+                        <h1 class="article-title">분야별 보안 수칙</h1>
+                        <p class="article-date">분야를 고르고, 실천한 수칙은 버튼을 눌러 표시하세요.</p>
+                    </div>
+                    <div class="article-body">
+                        <select id="category">
+                            <option value="all">전체</option>
+                            <option value="account">계정 보안</option>
+                            <option value="network">네트워크 보안</option>
+                            <option value="phishing">피싱·사기 예방</option>
+                            <option value="my">내가 등록한 팁</option>
+                        </select>
+                        <ul id="tipList">
+                            <li class="tip" data-cat="account"><span class="tip-cat">계정</span><span class="tip-text">사이트마다 서로 다른 비밀번호를 사용한다.</span><button type="button" class="done-btn">실천했어요</button></li>
+                            <li class="tip" data-cat="account"><span class="tip-cat">계정</span><span class="tip-text">가능한 모든 계정에 2단계 인증을 켠다.</span><button type="button" class="done-btn">실천했어요</button></li>
+                            <li class="tip" data-cat="network"><span class="tip-cat">네트워크</span><span class="tip-text">공용 와이파이에서는 금융 앱과 로그인을 피한다.</span><button type="button" class="done-btn">실천했어요</button></li>
+                            <li class="tip" data-cat="network"><span class="tip-cat">네트워크</span><span class="tip-text">운영체제와 앱을 최신 버전으로 업데이트한다.</span><button type="button" class="done-btn">실천했어요</button></li>
+                            <li class="tip" data-cat="phishing"><span class="tip-cat">피싱</span><span class="tip-text">출처가 불분명한 문자의 링크는 누르지 않는다.</span><button type="button" class="done-btn">실천했어요</button></li>
+                            <li class="tip" data-cat="phishing"><span class="tip-cat">피싱</span><span class="tip-text">로그인 전에 주소창의 도메인을 확인한다.</span><button type="button" class="done-btn">실천했어요</button></li>
+                        </ul>
+                    </div>
+                </article>
+                <article>
+                    <div class="article-header">
+                        <h1 class="article-title">나만의 보안 팁 등록</h1>
+                        <p class="article-date">5자 이상 100자 이하로 입력하세요.</p>
+                    </div>
+                    <div class="article-body">
+                        <form id="tipForm" novalidate>
+                            <input type="text" id="tipInput" placeholder="예: 백업은 외장 하드에도 보관하기">
+                            <button type="submit">등록</button>
+                        </form>
+                        <p id="tipError"></p>
+                    </div>
+                </article>
+            </section>
+            <aside id="main-aside">
+                <div class="aside-list">
+                    <h3>실천 현황</h3>
+                    <p><span id="doneCount">0</span> / <span id="totalCount">0</span> 개 실천</p>
+                </div>
+                <div class="aside-list">
+                    <h3>기억할 한 줄</h3>
+                    <p>비밀번호는 길고, 서로 다르게.</p>
+                </div>
+            </aside>
+        </div>
+        <footer id="main-footer">정보 보안 길잡이 · jQuery 과제</footer>
+    </div>
+</body>
+</html>
