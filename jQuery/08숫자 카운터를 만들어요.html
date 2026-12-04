@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>08 숫자 카운터를 만들어요</title>
+    <script src="https://code.jquery.com/jquery-4.0.0.js"></script>
+</head>
+<body>
+    <div class="number" id="count">0</div>
+    <button id="minus">− 1</button>
+    <button id="plus">+ 1</button>
+    <button id="reset">초기화</button>
+    <script>
+    $(function () {
+        let count = 0;
+        function render() { $('#count').text(count); }
+        $('#plus').on('click', function () { count++; render(); });
+        $('#minus').on('click', function () { count--; render(); });
+        $('#reset').on('click', function () { count = 0; render(); });
+    });
+    </script>
+</body>
+</html>

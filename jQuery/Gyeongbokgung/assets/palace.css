@@ -1,0 +1,34 @@
+/* palace.css - STEP 01~03 공통 디자인 및 STEP 03 갤러리 스타일 */
+:root{--forest:#235451;--forest-dark:#183d3d;--cream:#f6f2e8;--text:#243c3b;--line:#d8e0da}
+*{box-sizing:border-box}
+body{margin:0;background:#edf0ea;color:var(--text);font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+[data-role="page"]{background:#f6f5ef!important;color:var(--text);min-height:100vh}
+[data-role="header"]{background:var(--forest-dark)!important;border-color:var(--forest-dark)!important;color:#fff!important;text-shadow:none!important}
+[data-role="header"] h1{font-weight:800!important;letter-spacing:-.03em!important}
+[data-role="footer"]{background:#e6eadf!important;color:#405b50!important;text-shadow:none!important;border:0!important}
+[data-role="footer"] h4{margin:0;padding:.9em;text-align:center;font-size:12px}
+.ui-content{max-width:840px;margin:0 auto;padding:17px 19px 38px!important}
+.hero{position:relative;border-radius:12px;overflow:hidden;margin-bottom:21px;background:#d6ded5}
+.hero img,.intro-photo{display:block;width:100%;height:auto;object-fit:cover}
+.hero img{aspect-ratio:16/8;object-position:center 45%}
+.hero-caption{position:absolute;left:0;right:0;bottom:0;color:#fff;background:linear-gradient(transparent,#153b3bee);padding:52px 22px 18px;text-shadow:0 1px 4px #142c2c}
+.hero-caption strong{display:block;font-size:21px}.hero-caption small{display:block;font-size:12px;margin-top:5px}
+.intro-photo{border-radius:11px;max-height:345px;margin-bottom:15px}
+.section-title{font-size:19px;margin:8px 0 16px;color:#234e49;font-weight:800}
+.explain{font-size:13px;color:#65736b;line-height:1.8}
+.section-box{background:#fff;border:1px solid var(--line);padding:16px;border-radius:10px;margin:14px 0}
+.media-foot{font-size:12px;color:#687b70;line-height:1.65;margin:10px 0}
+video{display:block;width:100%;max-width:100%;aspect-ratio:16/9;background:#15342f;border-radius:9px}
+audio{width:100%;display:block;margin:13px 0}
+.cover{width:100%;max-height:265px;object-fit:cover;border-radius:10px}
+.badge-inline{display:inline-block;padding:2px 9px;border-radius:999px;background:#d9e9e0;color:#245b48;font-size:12px;font-weight:800;margin-bottom:9px}
+.photo-grid{list-style:none!important;padding:0!important;margin:0!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.photo-grid li{list-style:none!important;margin:0!important;min-width:0}
+.photo-grid a{display:block;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--line);text-decoration:none!important}
+.photo-grid img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .18s ease}
+.photo-grid a:hover img{transform:scale(1.04)}
+.photo-grid .name{display:block;color:#264c46!important;padding:8px 10px;font-weight:800;font-size:13px;text-shadow:none!important}
+.gallery-popup{width:92vw;max-width:840px;background:#fff;padding:10px;border-radius:12px;text-align:center}
+.gallery-popup img{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:6px}
+.gallery-popup p{font-size:14px;margin:11px 4px 5px;color:#304c47;font-weight:700}
+@media(max-width:450px){.ui-content{padding:12px 11px 28px!important}.hero-caption{padding:35px 13px 14px}.hero-caption strong{font-size:17px}.photo-grid{gap:8px}.photo-grid .name{font-size:12px}}
